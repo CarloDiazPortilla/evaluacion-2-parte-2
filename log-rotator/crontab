@@ -1,0 +1,1 @@
+* * * * * /usr/local/bin/rotator.sh >> /var/log/cron.log

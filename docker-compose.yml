@@ -1,0 +1,60 @@
+services:
+  log-generator:
+    build: ./log-generator
+    image: carlo_diaz-log-generator:1.0
+    container_name: carlo_diaz_log_generator
+    environment:
+      LOG_INTERVAL_SECONDS: "1"
+    volumes:
+      - logs_data:/var/log/app
+    networks:
+      - generator_net
+    restart: unless-stopped
+
+  log-rotator:
+    build: ./log-rotator
+    image: carlo_diaz-log-rotator:1.0
+    container_name: carlo_diaz_log_rotator
+    volumes:
+      - logs_data:/var/log/app
+    networks:
+      - maintenance_net
+    depends_on:
+      - log-generator
+    restart: unless-stopped
+
+  log-compressor:
+    build: ./log-compressor
+    image: carlo_diaz-log-compressor:1.0
+    container_name: carlo_diaz_log_compressor
+    volumes:
+      - logs_data:/var/log/app
+    networks:
+      - maintenance_net
+    depends_on:
+      - log-rotator
+    restart: unless-stopped
+
+  log-cleaner:
+    build: ./log-cleaner
+    image: carlo_diaz-log-cleaner:1.0
+    container_name: carlo_diaz_log_cleaner
+    volumes:
+      - logs_data:/var/log/app
+    networks:
+      - maintenance_net
+    depends_on:
+      - log-compressor
+    restart: unless-stopped
+
+networks:
+  generator_net:
+    driver: bridge
+    internal: true
+
+  maintenance_net:
+    driver: bridge
+    internal: true
+
+volumes:
+  logs_data:

@@ -1,0 +1,1 @@
+*/2 * * * * /usr/local/bin/compressor.sh >> /var/log/cron.log
